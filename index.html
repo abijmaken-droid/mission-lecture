@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#12152B"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>La planète des graphèmes : Mission Lecteur</title>
+<style>
+:root{--bg:#EEF3FF;--card:#fff;--ink:#1B2559;--mute:#5B6490;--line:#CBD5F5;--shu:#2F6FED;--ha:#C98400;--ri:#12865F;--gold:#B8860B;--bad:#C8372D;--good:#12865F;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12152B;--card:#1C2142;--ink:#EEF1FF;--mute:#A3AAD1;--line:#323A6B;--shu:#7DA6FF;--ha:#F2B93B;--ri:#3CC79B;--gold:#E8C14F;--bad:#FF8A7E;--good:#3CC79B;--on:#12152B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12152B;--card:#1C2142;--ink:#EEF1FF;--mute:#A3AAD1;--line:#323A6B;--shu:#7DA6FF;--ha:#F2B93B;--ri:#3CC79B;--gold:#E8C14F;--bad:#FF8A7E;--good:#3CC79B;--on:#12152B;color-scheme:dark}
+*{box-sizing:border-box}
+body{background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff9,transparent),radial-gradient(1px 1px at 90px 80px,#fff6,transparent),radial-gradient(1.5px 1.5px at 150px 20px,#fff8,transparent);background-size:180px 120px}
+html,body{margin:0;background-color:var(--bg);color:var(--ink);font-family:"Andika","Segoe UI",system-ui,Roboto,sans-serif;font-size:18px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+header{padding:18px 16px 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:1.5rem;margin:0;line-height:1.2}
+.sub{color:var(--mute);font-size:.85rem;margin:0}
+.seg{display:flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:8px 16px;font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.hint{padding:0 16px;margin:4px 0 12px;color:var(--mute);font-size:.9rem}
+.hint b{color:var(--ink)}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 24px;scroll-snap-type:x proximity}
+.col{flex:1 0 210px;min-width:210px;background:var(--card);border-radius:14px;border:1px solid var(--line);border-top:5px solid var(--c);padding:10px 10px 14px;scroll-snap-align:start;min-height:230px}
+.col h2{margin:0;font-size:1rem;display:flex;align-items:baseline;gap:8px}
+.col h2 .kj{font-size:1.7rem;color:var(--c);line-height:1}
+.col p{margin:0 0 10px;font-size:.8rem;color:var(--mute)}
+.card{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:8px;padding:10px 14px;background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--c);border-radius:10px;text-align:left}
+.card:hover{border-color:var(--c)}
+.card .big{font-size:1.9rem;font-weight:700;letter-spacing:.02em}
+.card small{color:var(--mute);font-size:.75rem;text-align:right;line-height:1.2}
+.empty{font-size:.8rem;color:var(--mute);padding:8px 2px}
+.teach{padding:0 16px 32px;max-width:720px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:.9rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:.8rem;color:var(--mute);font-weight:400}
+.bar{height:10px;background:var(--line);border-radius:6px;min-width:70px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ri)}
+.reset{margin-top:14px;padding:8px 14px;border:2px solid var(--bad);background:none;border-radius:10px;color:var(--bad)}
+#sheet{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:0 auto}
+.sbar{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.sbar .x{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px}
+.prog{flex:1;height:12px;background:var(--line);border-radius:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c);transition:width .3s}
+.q{font-size:1.2rem;margin:0 0 14px}
+.word{font-size:3rem;font-weight:700;text-align:center;margin:10px 0 18px;letter-spacing:.03em}
+b.g{color:var(--c)}
+.say{display:block;margin:0 auto 18px;padding:12px 20px;border:2px solid var(--c);background:var(--card);border-radius:999px;font-size:1.05rem}
+.opts{display:grid;gap:10px}
+.opt{padding:14px;font-size:1.6rem;font-weight:700;background:var(--card);border:3px solid var(--line);border-radius:12px}
+.opt.good{border-color:var(--good)}
+.opt.bad{border-color:var(--bad)}
+.opt:disabled{opacity:1;cursor:default}
+.in{width:100%;padding:14px;font:inherit;font-size:1.5rem;border:3px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:center}
+.go{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--c);color:var(--on);font-size:1.1rem;font-weight:700}
+.sent{font-size:1.5rem;text-align:center;margin:8px 0 18px;line-height:1.6}.blank{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--c)}.txt{font-size:1.25rem;line-height:1.9;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px}.opt.sm{font-size:1.1rem;font-weight:400}
+.trib{padding:10px 14px;border:2px solid var(--shu);background:var(--card);border-radius:12px;font-size:.95rem}.boxes{display:grid;gap:10px;margin:10px 0}.bx{border:2px dashed var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}.bh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.bc{display:flex;flex-wrap:wrap;gap:6px;min-height:50px;margin-top:6px}.pool{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 12px;font-size:1.4rem;font-weight:700;display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}.chip small{font-size:.65rem;font-weight:400;color:var(--mute)}.chip.on{border-color:var(--shu);box-shadow:0 0 0 3px var(--shu)}.chip.good{border-color:var(--good)}.chip.bad{border-color:var(--bad)}.put{border:2px solid var(--shu);background:none;border-radius:8px;padding:2px 10px;font-size:.85rem}
+.who{display:flex;align-items:center;gap:8px;font-size:.9rem;flex-wrap:wrap}.lock{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-size:.85rem;color:var(--mute)}
+.fb{min-height:3em;margin-top:14px;font-size:1.05rem;font-weight:700}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.res{text-align:center;padding-top:30px}
+.res .big{font-size:3.5rem;font-weight:700;color:var(--c)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;max-width:88vw;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🪐 La planète des graphèmes : Mission Lecteur</h1><p class="sub">5ème année primaire, lire les graphèmes complexes</p></div>
+  <div id="who" class="who"></div>
+</header>
+<main id="main"></main>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script>
+const G={
+ ain:{m:['pain','main','demain','train','copain'],d:['peinture','plein','frein','reine','ceinture'],vs:'ein'},
+ oin:{m:['loin','coin','point','soin','témoin'],d:['voiture','poisson','boisson','miroir','trottoir'],vs:'oi'},
+ ien:{m:['bien','chien','musicien','ancien','combien'],d:['jardin','matin','lapin','sapin','voisin'],vs:'in'},
+ eau:{m:['bateau','château','chapeau','agneau','troupeau'],d:['auto','chaud','jaune','sauce','épaule'],vs:'au'},
+ ill:{m:['fille','famille','bille','brillant','coquille'],d:['avril','outil','facile','pilote','crocodile'],vs:'il'},
+ eil:{m:['soleil','réveil','abeille','bouteille','oreille'],d:['travail','bataille','détail','médaille','portail'],vs:'ail'},
+ tion:{m:['attention','solution','invitation','station','émotion'],d:['mission','passion','permission','profession','discussion'],vs:'ssion'},
+ ph:{m:['photo','éléphant','pharmacie','dauphin','alphabet'],d:['fleur','forêt','café','farine','difficile'],vs:'f'},
+ gu:{m:['guitare','guerre','langue','vague','bague'],d:['orange','manger','rouge','plage','nageoire'],vs:'ge'},
+ qu:{m:['quatre','quand','pourquoi','musique','banque'],d:['cadeau','comme','cuisine','école','culture'],vs:'c'},
+ ein:{m:['peinture','plein','frein','reine','ceinture'],d:['pain','main','train','demain','copain'],vs:'ain'},
+ au:{m:['auto','chaud','jaune','sauce','épaule'],d:['bateau','chapeau','agneau','troupeau','manteau'],vs:'eau'},
+ ail:{m:['travail','bataille','détail','médaille','portail'],d:['soleil','réveil','abeille','bouteille','oreille'],vs:'eil'},
+ en:{m:['dent','vent','lent','tente','enfant'],d:['banc','plante','maman','orange','chanter'],vs:'an'},
+ gn:{m:['montagne','ligne','peigne','signe','champignon'],d:['lune','nuage','canard','animal','tunnel'],vs:'n'},
+ ch:{m:['chat','cheval','chocolat','machine','chanson'],d:['sac','soupe','sirop','sable','salade'],vs:'s'}
+};
+const KEYS=Object.keys(G);
+const X={
+ ain:{s:[['Le boulanger a fait du ___ ce matin.','pain'],['Demain, notre ___ partira pour la Lune.','train'],['Mon ___ Karim m’aide à lire.','copain']],t:'Demain matin, mon copain Samir prendra le train pour la capitale. Il tient un pain dans sa main et regarde le jardin par la fenêtre.',q:'Que tient Samir dans sa main ?',o:['Un pain','Un livre','Un ballon']},
+ oin:{s:[['La plage est ___ de la ville.','loin'],['Il faut prendre ___ de ses affaires.','soin'],['Elle a tourné au ___ de la rue.','coin']],t:'Le témoin habite loin du village. Au coin de la rue, il a vu un point lumineux dans le ciel et il a pris soin de le noter.',q:'Où le témoin a-t-il vu un point lumineux ?',o:['Au coin de la rue','Sur la plage','Dans l’école']},
+ ien:{s:[['Mon ___ aboie quand il voit le facteur.','chien'],['Ce musée est très ___.','ancien'],['Le ___ joue du piano ce soir.','musicien']],t:'Le musicien a un chien très gentil. Il est bien dressé et il écoute bien son ancien maître.',q:'Quel animal le musicien possède-t-il ?',o:['Un chien','Un chat','Un cheval']},
+ eau:{s:[['Le ___ vogue sur la mer.','bateau'],['Elle porte un joli ___ rouge.','chapeau'],['Le berger garde son ___.','troupeau']],t:'Dans le château, un agneau joue près de l’eau. Le berger porte un chapeau et regarde son troupeau sous un ciel beau.',q:'Qui joue près de l’eau ?',o:['Un agneau','Un chien','Un oiseau']},
+ ill:{s:[['Ma petite ___ s’appelle Lina.','fille'],['Toute la ___ dîne ensemble.','famille'],['Le soleil est ___ aujourd’hui.','brillant']],t:'La famille de Lina prépare un gâteau. La petite fille brille de joie et joue aux billes avec son frère.',q:'Qui prépare le gâteau ?',o:['La famille de Lina','Le voisin','Le boulanger']},
+ eil:{s:[['Le ___ se lève à l’est.','soleil'],['Une ___ butine les fleurs.','abeille'],['Il tend l’___ pour écouter.','oreille']],t:'Au réveil, le soleil entre par la fenêtre. Une abeille bourdonne près de mon oreille, alors je prends une bouteille et je sors.',q:'Qui bourdonne près de son oreille ?',o:['Une abeille','Un moustique','Une mouche']},
+ tion:{s:[['Fais ___ en traversant la route.','attention'],['Cette ___ de train est très grande.','station'],['J’ai reçu une ___ pour son anniversaire.','invitation']],t:'À la station, Nadia lit avec attention la solution du problème. Quelle émotion quand elle reçoit une invitation pour la finale !',q:'Pour quoi Nadia reçoit-elle une invitation ?',o:['Pour la finale','Pour un voyage','Pour un concert']},
+ ph:{s:[['L’___ est un grand animal de la savane.','éléphant'],['Je prends une ___ de mes amis.','photo'],['Un ___ saute hors de l’eau.','dauphin']],t:'Sophie découvre un livre sur l’alphabet des animaux. Elle y voit un dauphin, un éléphant et une photo d’un phoque.',q:'Qu’est-ce que Sophie découvre ?',o:['Un livre sur l’alphabet des animaux','Un jeu vidéo','Une carte de la ville']},
+ gu:{s:[['Il joue de la ___ le soir.','guitare'],['La ___ est un grand malheur.','guerre'],['Une grosse ___ arrive sur la plage.','vague']],t:'Sur la plage, un garçon joue de la guitare. Une grande vague arrive, mais il ne laisse pas tomber la bague de sa mère.',q:'De quoi joue le garçon ?',o:['De la guitare','Du piano','De la flûte']},
+ qu:{s:[['Je lis ___ livres chaque mois.','quatre'],['Elle joue de la ___ avec son frère.','musique'],['Il garde son argent à la ___.','banque']],t:'Quand la musique commence, quatre enfants dansent. Pourquoi sont-ils si heureux ? Parce que la banque du quartier offre des cadeaux !',q:'Combien d’enfants dansent ?',o:['Quatre','Trois','Cinq']},
+ ein:{s:[['Il faut mettre sa ___ de sécurité.','ceinture'],['Le verre est ___ d’eau.','plein'],['La ___ porte une couronne.','reine']],t:'La reine aime la peinture. Ce matin, elle a rempli un verre plein d’eau et elle a bouclé sa ceinture avant de partir.',q:'Que fait la reine avant de partir ?',o:['Elle boucle sa ceinture','Elle lit un livre','Elle ferme la fenêtre']},
+ au:{s:[['Le ___ roule vite sur la route.','auto'],['Attention, la soupe est ___.','chaud'],['Elle verse de la ___ sur ses pâtes.','sauce']],t:'Paul prend son auto jaune. Il a chaud, alors il ouvre la fenêtre. Plus tard, il mange des pâtes avec de la sauce.',q:'De quelle couleur est l’auto de Paul ?',o:['Jaune','Rouge','Bleue']},
+ ail:{s:[['Papa part au ___ à huit heures.','travail'],['Elle a gagné une ___ d’or.','médaille'],['Ferme le ___ du jardin.','portail']],t:'Ma sœur a gagné une médaille. Elle a beaucoup de travail, mais elle n’oublie aucun détail. Papa ouvre le portail pour la féliciter.',q:'Qu’a gagné la sœur ?',o:['Une médaille','Un livre','Un vélo']},
+ en:{s:[['Un ___ joue dans le jardin.','enfant'],['Le ___ souffle fort ce soir.','vent'],['Nous dormons sous la ___.','tente']],t:'Les enfants montent la tente près de la rivière. Le vent est fort, alors ils avancent lentement et prennent le temps de tout fixer.',q:'Où les enfants montent-ils la tente ?',o:['Près de la rivière','Sur la plage','Dans la forêt']},
+ gn:{s:[['Nous cueillons un ___ dans le bois.','champignon'],['Elle se brosse avec un ___.','peigne'],['La ___ est couverte de neige.','montagne']],t:'Sur la montagne, Léa cueille un champignon. Elle trace une ligne dans la neige et fait un signe à son frère.',q:'Que cueille Léa ?',o:['Un champignon','Une fleur','Une pomme']},
+ ch:{s:[['Mon ___ dort sur le canapé.','chat'],['Le ___ galope dans le pré.','cheval'],['Elle mange du ___ au goûter.','chocolat']],t:'Mehdi chante une chanson dans la cuisine. Son chat dort près de la machine à laver, et le soir, ils regardent un film.',q:'Où dort le chat ?',o:['Près de la machine à laver','Sur le canapé','Dans le jardin']}
+};
+const COLS=[
+ {k:'À explorer',s:'Graphèmes inconnus',kj:'',c:'--mute'},
+ {k:'Shu',s:'Décollage : j’écoute et j’imite',kj:'守',c:'--shu'},
+ {k:'Ha',s:'Exploration : je compare',kj:'破',c:'--ha'},
+ {k:'Ri',s:'Mission : je crée un mot',kj:'離',c:'--ri'},
+ {k:'Planète conquise',s:'Tu peux guider un équipier',kj:'✔',c:'--gold'}
+];
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.random()*a.length|0];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const hl=(w,g)=>w.replace(g,'<b class="g">'+g+'</b>');
+const hlAll=(s,g)=>s.replace(new RegExp(g,'gi'),'<b class="g">$&</b>');
+let S={},mode='login',R=null,armed=null,cur=null,detail=null,DB={students:{},pin:null};
+try{const d=JSON.parse(localStorage.getItem('dojo2')||'null');if(d&&d.students)DB=d}catch(e){}
+const norm=o=>{KEYS.forEach(k=>{if(!o[k]||typeof o[k].c!=='number')o[k]={c:0,t:0,ok:0}});if(!o.tri||typeof o.tri.t!=='number')o.tri={t:0,ok:0};return o};
+Object.keys(DB.students).forEach(n=>norm(DB.students[n]));
+const save=()=>{try{localStorage.setItem('dojo2',JSON.stringify(DB))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash=s=>{let h=5381;for(const c of 'mlr'+s)h=((h<<5)+h+c.charCodeAt(0))|0;return String(h)};
+const names=()=>Object.keys(DB.students).sort((a,b)=>a.localeCompare(b,'fr'));
+function login(n){n=n.trim().replace(/\s+/g,' ').slice(0,24);if(!n||n==='__proto__')return false;const ex=Object.keys(DB.students).find(k=>k.toLowerCase()===n.toLowerCase());cur=ex||n;if(!ex)DB.students[cur]={};S=norm(DB.students[cur]);save();mode='play';return true}
+const active=()=>KEYS.filter(k=>S[k].c>0&&S[k].c<4).length;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2800)}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Le son n’est pas disponible sur cet appareil.')}}
+
+function render(){
+ $('#who').innerHTML=mode==='play'?`Bonjour <b>${esc(cur)}</b> <button class="lock" data-act="switch">Changer d’élève</button>`:mode==='admin'?`<b>Espace enseignant</b> <button class="lock" data-act="switch">Quitter</button>`:'';
+ $('#main').innerHTML=mode==='play'?board():mode==='admin'?teacher():mode==='pin'?pinView():loginView();
+}
+function loginView(){
+ const ns=names();
+ return `<div class="teach"><h2 class="q">Qui joue ?</h2><p class="hint" style="padding:0">Écris ton prénom pour commencer ta mission.</p><input class="in" id="nm" maxlength="24" autocomplete="off" aria-label="Ton prénom" placeholder="Ton prénom"><button class="go" style="--c:var(--shu)" data-act="start">Commencer</button>${ns.length?`<p class="hint" style="padding:0;margin-top:18px">Ou touche ton prénom :</p><div class="pool">${ns.map(n=>`<button class="chip" data-act="pick" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<p style="margin-top:26px"><button class="lock" data-act="admin">🔒 Enseignant</button></p></div>`;
+}
+function pinView(){
+ const first=!DB.pin;
+ return `<div class="teach"><h2 class="q">${first?'Crée le code enseignant':'Code enseignant'}</h2><p class="hint" style="padding:0">${first?'Choisis un code d’au moins 4 caractères. Il protège l’espace enseignant sur cet appareil.':'Entre le code pour voir le suivi des élèves.'}</p><input class="in" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Code"><div class="fb bad" id="pinfb" role="status"></div><button class="go" style="--c:var(--shu)" data-act="pinok">Valider</button><p><button class="lock" data-act="switch">Retour</button></p></div>`;
+}
+function board(){
+ let h=`<p class="hint">Capitaine, choisis un graphème pour partir en mission. Réussis 4 sur 5 pour avancer d’une étape. Missions en cours : <b>${active()} sur 2</b>.</p><p class="hint"><button class="trib" data-act="tri">🧩 Atelier de tri : grouper les graphèmes qui font le même son</button></p><div class="board">`;
+ COLS.forEach((c,i)=>{
+  const ks=KEYS.filter(k=>S[k].c===i);
+  h+=`<section class="col" style="--c:var(${c.c})"><h2>${c.kj?`<span class="kj" aria-hidden="true">${c.kj}</span>`:''}${c.k}</h2><p>${c.s}</p>`;
+  if(!ks.length)h+='<div class="empty">Aucune carte</div>';
+  ks.forEach(k=>{
+   const lab=i===0?'Explorer':i===4?'Rejouer':'S’entraîner';
+   h+=`<button class="card" data-card="${k}" aria-label="Graphème ${k}, ${lab}"><span class="big">${k}</span><small>${lab}<br>${S[k].ok}/${S[k].t} réussis</small></button>`;
+  });
+  h+='</section>';
+ });
+ return h+'</div>';
+}
+function teacher(){
+ const ns=names(),tab=o=>`<div style="overflow-x:auto"><table><tr><th>Graphème</th><th>Étape</th><th>Réussite</th><th>Essais</th></tr>${KEYS.map(k=>{const s=o[k],p=s.t?Math.round(100*s.ok/s.t):0;return `<tr><td><b>${k}</b></td><td>${COLS[s.c].k}</td><td><div class="bar" role="img" aria-label="${p} pour cent"><i style="width:${p}%"></i></div>${s.t?p+' %':'–'}</td><td>${s.t}</td></tr>`}).join('')}</table></div>`;
+ let h='<div class="teach"><p class="hint" style="padding:0">Suivi des élèves de cet appareil. Touche un prénom pour voir le détail par graphème.</p>';
+ if(!ns.length)h+='<p class="empty">Aucun élève pour le moment.</p>';
+ else{
+  const dif=KEYS.map(k=>{let t=0,ok=0;ns.forEach(n=>{t+=DB.students[n][k].t;ok+=DB.students[n][k].ok});return{k,t,p:t?ok/t:1}}).filter(x=>x.t>=5).sort((a,b)=>a.p-b.p).slice(0,3);
+  if(dif.length)h+=`<p class="hint" style="padding:0"><b>Graphèmes les plus difficiles pour la classe :</b> ${dif.map(x=>x.k+' ('+Math.round(100*x.p)+' %)').join(', ')}.</p>`;
+  h+='<div style="overflow-x:auto"><table><tr><th>Élève</th><th>Planètes conquises</th><th>Réussite</th><th>Tri</th></tr>';
+  ns.forEach(n=>{const o=DB.students[n],t=KEYS.reduce((a,k)=>a+o[k].t,0),ok=KEYS.reduce((a,k)=>a+o[k].ok,0);
+   h+=`<tr><td><button class="lock" data-act="detail" data-n="${esc(n)}">${esc(n)}</button></td><td>${KEYS.filter(k=>o[k].c===4).length}/${KEYS.length}</td><td>${t?Math.round(100*ok/t)+' %':'–'}</td><td>${o.tri.ok}/${o.tri.t}</td></tr>`});
+  h+='</table></div>';
+  if(detail&&DB.students[detail])h+=`<h2 class="q" style="margin-top:18px">${esc(detail)}</h2>${tab(DB.students[detail])}`;
+ }
+ h+=`<div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px">${detail&&DB.students[detail]?`<button class="reset" data-act="del">${armed==='del'?'Confirmer la suppression':'Supprimer '+esc(detail)}</button>`:''}<button class="reset" data-act="all">${armed==='all'?'Confirmer : tout supprimer':'Tout supprimer'}</button><button class="lock" style="margin-top:14px" data-act="newpin">Changer le code</button></div><p class="hint" style="padding:0;margin-top:12px">Ces données sont enregistrées uniquement sur cet appareil.</p></div>`;
+ return h;
+}
+
+function openRound(g){
+ const c=S[g].c,ph=c===4?2:c;
+ R={g,ph,n:ph===3?3:5,i:0,ok:0,used:[],us:[],q:null,done:false,answered:false,review:c===4};
+ nextQ();
+}
+function nextQ(){
+ const {g,ph}=R,d=G[g];
+ const x=X[g];
+ if(ph<3&&R.i>=3){
+  const pool=x.s.filter(z=>!R.us.includes(z[1])),z=pick(pool.length?pool:x.s);R.us.push(z[1]);
+  const o=ph===1?[z[1],pick(d.d),pick(d.m.filter(m=>m!==z[1]))]:[z[1],pick(d.d)];
+  R.q={t:'phr',s:z[0],a:z[1],opts:shuf(o)};
+ }else if(ph===1){
+  const w=pick(d.m),others=shuf(KEYS.filter(k=>k!==g).flatMap(k=>G[k].m)).slice(0,2);
+  R.q={t:'shu',w,opts:shuf([w,...others]),a:w};
+ }else if(ph===2){
+  const tg=Math.random()<.5,w=pick(tg?d.m:d.d);
+  R.q={t:'ha',w,opts:shuf([g,d.vs]),a:tg?g:d.vs};
+ }else if(R.i===0)R.q={t:'txt',stage:0,txt:x.t,q:x.q,a:x.o[0],opts:shuf(x.o)};
+ else R.q={t:R.i===1?'ri':'rip'};
+ R.answered=false;
+ sheet();
+ if(ph===1)say(R.q.t==='phr'?R.q.s.replace('___',R.q.a):R.q.w);
+}
+function sheet(){
+ const el=$('#sheet');
+ if(!R){el.hidden=true;el.innerHTML='';return}
+ el.hidden=false;
+ const {g,ph,q}=R,col=`style="--c:var(${COLS[ph].c})"`;
+ let h=`<div class="wrap" ${col}><div class="sbar"><button class="x" data-act="close">Fermer</button><div class="prog" aria-hidden="true"><i style="width:${100*(R.done?R.n:R.i)/R.n}%"></i></div><span>${Math.min(R.i+1,R.n)}/${R.n}</span></div>`;
+ if(R.done){
+  const need=ph===3?3:4,pass=R.ok>=need;
+  let msg;
+  if(R.review)msg='Ta planète reste conquise.';
+  else if(pass)msg=`Ta carte passe dans « ${COLS[S[g].c].k} ».`;
+  else msg='Ta carte reste ici. Un autre essai et tu y es.';
+  h+=`<div class="res"><div class="big">${R.ok}/${R.n}</div><p class="q">${pass?'Mission réussie !':'Mission presque réussie !'} ${msg}</p><button class="go" data-act="${pass?'close':'again'}">${pass?'Retour au tableau':'Encore un essai'}</button></div></div>`;
+  $('#sheet').innerHTML=h;return;
+ }
+ if(q.t==='shu'){
+  h+=`<p class="q">Écoute, puis touche le mot que tu entends.</p><button class="say" data-act="say" data-w="${q.w}">🔊 Écouter encore</button><div class="opts">${q.opts.map(o=>`<button class="opt" data-act="ans" data-v="${o}">${hl(o,g)}</button>`).join('')}</div>`;
+ }else if(q.t==='ha'){
+  h+=`<p class="q">Quel graphème vois-tu dans ce mot ?</p><div class="word">${q.w}</div><button class="say" data-act="say" data-w="${q.w}">🔊 Écouter</button><div class="opts" style="grid-template-columns:1fr 1fr">${q.opts.map(o=>`<button class="opt" data-act="ans" data-v="${o}">${o}</button>`).join('')}</div>`;
+ }else if(q.t==='phr'){
+  h+=`<p class="q">${ph===1?'Écoute la phrase, puis touche le mot qui manque.':'Touche le mot qui complète la phrase.'}</p>${ph===1?`<button class="say" data-act="say" data-w="${q.s.replace('___',q.a)}">🔊 Écouter la phrase</button>`:''}<div class="sent">${q.s.replace('___','<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>')}</div><div class="opts">${q.opts.map(o=>`<button class="opt" data-act="ans" data-v="${o}">${o}</button>`).join('')}</div>`;
+ }else if(q.t==='txt'){
+  const T=`<div class="txt">${hlAll(q.txt,g)}</div>`;
+  h+=q.stage===0?`<p class="q">Lis ce texte à voix haute. Les graphèmes de la mission sont en couleur.</p>${T}<button class="say" data-act="say" data-w="${q.txt}">🔊 Écouter le modèle</button><button class="go" data-act="read">J’ai lu le texte</button>`:`${T}<p class="q">${q.q}</p><div class="opts">${q.opts.map(o=>`<button class="opt sm" data-act="ans" data-v="${o}">${o}</button>`).join('')}</div>`;
+ }else{
+  h+=`<p class="q">${q.t==='rip'?`Écris une phrase d’au moins 4 mots avec <b class="g">${g}</b>.`:`Écris un mot qui contient <b class="g">${g}</b>.`}</p><input class="in" id="ri" ${q.t==='rip'?'style="font-size:1.15rem" ':''}autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Ta réponse"><button class="go" data-act="ri">Valider</button>`;
+ }
+ h+=`<div class="fb" id="fb" role="status"></div><button class="go" id="next" data-act="next" hidden>${R.i+1===R.n?'Voir mon résultat':'Suivant'}</button></div>`;
+ el.innerHTML=h;
+ if(q.t==='ri'||q.t==='rip')setTimeout(()=>{const r=$('#ri');r&&r.focus()},50);
+}
+function mark(ok,msg){
+ const {g}=R;
+ R.answered=true;if(ok)R.ok++;
+ S[g].t++;if(ok)S[g].ok++;save();
+ const fb=$('#fb');fb.className='fb '+(ok?'good':'bad');fb.textContent=(ok?'✔ ':'✗ ')+msg;
+ $('#next').hidden=false;$('#next').focus();
+}
+function finish(){
+ R.done=true;
+ const need=R.ph===3?3:4;
+ if(!R.review&&R.ok>=need){S[R.g].c=Math.min(4,S[R.g].c+1);save()}
+ sheet();
+}
+
+const FAM=[{x:'lapin',g:[['in','jardin'],['ain','pain'],['ein','peinture']]},{x:'bateau',g:[['eau','gâteau'],['au','jaune'],['ô','côte']]},{x:'enfant',g:[['an','plante'],['en','dent'],['am','lampe']]},{x:'ballon',g:[['on','pont'],['om','pompe']]},{x:'photo',g:[['ph','dauphin'],['f','farine']]},{x:'soleil',g:[['ail','travail'],['eil','abeille'],['euil','fauteuil'],['ouille','grenouille']]},{x:'quatre',g:[['qu','musique'],['c','cadeau'],['k','kilo']]}];
+let T=null;
+function triStart(){
+ const fams=shuf(FAM).slice(0,3);
+ T={fams,chips:shuf(fams.flatMap((f,i)=>f.g.map(([g,w])=>({g,w,f:i,b:-1})))),sel:null,done:false};
+ triR();
+}
+function triR(){
+ const el=$('#sheet');el.hidden=false;
+ const ok=c=>c.b===c.f;
+ const chip=(c,i)=>`<button class="chip${T.sel===i?' on':''}${T.done?(ok(c)?' good':' bad'):''}" data-act="chip" data-i="${i}">${T.done?(ok(c)?'✔ ':'✗ '):''}${c.g}<small>${c.w}</small></button>`;
+ const all=T.chips.map((c,i)=>[c,i]),pool=all.filter(([c])=>c.b<0);
+ let h=`<div class="wrap" style="--c:var(--shu)"><div class="sbar"><button class="x" data-act="close">Fermer</button><span>Atelier de tri</span></div><p class="q">Touche un graphème, puis la boîte où il fait le même son. Touche un graphème rangé pour le reprendre.</p><div class="boxes">`;
+ T.fams.forEach((f,b)=>{h+=`<div class="bx"><div class="bh"><b>Comme dans « ${f.x} »</b><span><button class="put" data-act="say" data-w="${f.x}">🔊</button> <button class="put" data-act="box" data-b="${b}">Ranger ici</button></span></div><div class="bc">${all.filter(([c])=>c.b===b).map(([c,i])=>chip(c,i)).join('')}</div></div>`});
+ h+=`</div><div class="pool">${pool.map(([c,i])=>chip(c,i)).join('')||'<span class="empty">Tout est rangé.</span>'}</div>`;
+ if(T.done){const n=T.chips.filter(ok).length,bad=T.chips.filter(c=>!ok(c));
+  h+=`<div class="fb ${bad.length?'bad':'good'}" role="status">${n} sur ${T.chips.length} bien rangés.${bad.length?' À revoir : '+bad.map(c=>`${c.g} va avec « ${T.fams[c.f].x} »`).join(' ; ')+'.':' Bravo !'}</div><button class="go" data-act="tagain">Nouveau tri</button>`;
+ }else if(!pool.length)h+=`<button class="go" data-act="check">Vérifier</button>`;
+ el.innerHTML=h+'</div>';
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ 
+ if(t.dataset.card){
+  const g=t.dataset.card;
+  if(S[g].c===0){
+   if(active()>=2){toast('2 missions en cours au maximum. Termine-en une avant de repartir.');return}
+   S[g].c=1;save();render();
+  }
+  openRound(g);return;
+ }
+ const a=t.dataset.act;if(!a)return;
+ if(a==='close'){R=null;T=null;sheet();render()}
+ else if(a==='again')openRound(R.g);
+ else if(a==='tri'||a==='tagain')triStart();
+ else if(a==='chip'&&T&&!T.done){const i=+t.dataset.i,c=T.chips[i];if(c.b>=0){c.b=-1;T.sel=null}else{T.sel=T.sel===i?null:i;say(c.w)}triR()}
+ else if(a==='box'&&T&&!T.done){if(T.sel!==null){T.chips[T.sel].b=+t.dataset.b;T.sel=null}triR()}
+ else if(a==='check'&&T&&!T.done){T.done=true;const n=T.chips.filter(c=>c.b===c.f).length;S.tri.t+=T.chips.length;S.tri.ok+=n;save();triR()}
+ else if(a==='say')say(t.dataset.w);
+ else if(a==='read'){R.q.stage=1;sheet()}
+ else if(a==='next'){R.i++;R.i>=R.n?finish():nextQ()}
+ else if(a==='ans'&&!R.answered){
+  const q=R.q,v=t.dataset.v,ok=v===q.a;
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===q.a){b.classList.add('good')}else if(b===t)b.classList.add('bad')});
+  mark(ok,ok?`Oui, c’est « ${q.a} ».`:`C’était « ${q.a} ».`);
+  if(q.t==='shu')say(q.w);
+  if(q.t==='phr'&&R.ph===1)say(q.s.replace('___',q.a));
+ }
+ else if(a==='ri'&&!R.answered){
+  const v=$('#ri').value.trim().toLowerCase(),g=R.g,sn=R.q.t==='rip';
+  const ok=sn?(v.includes(g)&&v.split(/\s+/).length>=4):(v.length>g.length&&v.includes(g)&&!R.used.includes(v));
+  if(ok&&!sn)R.used.push(v);
+  $('#ri').disabled=true;t.hidden=true;
+  mark(ok,ok?(sn?'Belle phrase, capitaine !':`Bravo, « ${v} » contient « ${g} ».`):(sn?`Il faut au moins 4 mots avec « ${g} ».`:`Il faut un nouveau mot avec « ${g} ».`));
+ }
+ else if(a==='start'){if(login($('#nm').value))render();else toast('Écris ton prénom pour commencer.')}
+ else if(a==='pick'){login(t.dataset.n);render()}
+ else if(a==='switch'){mode='login';cur=null;S={};detail=null;armed=null;render()}
+ else if(a==='admin'){mode='pin';render();setTimeout(()=>{const p=$('#pin');p&&p.focus()},50)}
+ else if(a==='pinok'){const v=$('#pin').value.trim(),fb=$('#pinfb');if(v.length<4){fb.textContent='Le code doit avoir au moins 4 caractères.';return}
+  if(!DB.pin){DB.pin=hash(v);save();mode='admin';render()}else if(hash(v)===DB.pin){mode='admin';render()}else fb.textContent='Code incorrect.'}
+ else if(a==='detail'){detail=t.dataset.n;armed=null;render()}
+ else if(a==='del'){if(armed!=='del'){armed='del';render();return}delete DB.students[detail];detail=null;armed=null;save();render();toast('Élève supprimé.')}
+ else if(a==='all'){if(armed!=='all'){armed='all';render();return}DB.students={};detail=null;armed=null;save();render();toast('Toutes les données sont supprimées.')}
+ else if(a==='newpin'){DB.pin=null;save();mode='pin';render()}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&R&&R.q&&(R.q.t==='ri'||R.q.t==='rip')&&!R.answered&&!R.done){const b=document.querySelector('[data-act="ri"]');b&&b.click()}
+ if(e.key==='Escape'&&(R||T)){R=null;T=null;sheet();render()}
+ if(e.key==='Enter'&&(mode==='login'||mode==='pin')&&!R&&!T){const b=document.querySelector(mode==='login'?'[data-act="start"]':'[data-act="pinok"]');b&&b.click()}
+});
+render();
+</script>
+</body>
+</html>
